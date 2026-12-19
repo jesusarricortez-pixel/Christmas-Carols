@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ETNS Christmas Festival – Soundboard: A Christmas Carol</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #111113;
+      --bg-card: #1a1a1e;
+      --bg-elevated: #242429;
+      --border-subtle: #2e2e34;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-crimson: #ef4444;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Barras deslizantes de progreso y volumen en negro carbón y ámbar */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #27272a;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #f59e0b;
+      margin-top: -5px;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #27272a;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 9999px;
+      background: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+    }
+
+    @keyframes activeAmberPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.28); }
+      50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+    }
+
+    .cue-playing {
+      border-color: #f59e0b !important;
+      background: linear-gradient(145deg, #241d11 0%, #1a1a1e 100%) !important;
+      animation: activeAmberPulse 2.2s infinite;
+    }
+
+    .cue-fading {
+      border-color: #ef4444 !important;
+      background: linear-gradient(145deg, #261414 0%, #1a1a1e 100%) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-amber-500 selection:text-black">
+
+  <!-- Barra superior fija de consola teatral -->
+  <header class="sticky top-0 z-40 bg-[#111113]/95 backdrop-blur-md border-b border-zinc-800 shadow-2xl">
+    <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Identidad de la obra -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">
+                ETNS Christmas Festival • Consola en Vivo
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-black text-white tracking-tight">
+              ETNS – A Christmas Carol
+            </h1>
+          </div>
+        </div>
+
+        <!-- Controles Maestros -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Selector de duración de Fade-Out (Píldoras táctiles) -->
+          <div class="flex items-center gap-1 bg-[#1a1a1e] border border-zinc-800 rounded-xl p-1" role="group" aria-label="Duración de desvanecimiento">
+            <span class="text-[11px] font-bold text-zinc-400 px-2">Fade:</span>
+            <button type="button" data-fade="1200" class="fade-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">1.2s</button>
+            <button type="button" data-fade="2000" class="fade-pill px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-black shadow transition">2.0s</button>
+            <button type="button" data-fade="3200" class="fade-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">3.2s</button>
+            <button type="button" data-fade="4500" class="fade-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">4.5s</button>
+          </div>
+
+          <!-- Volumen Maestro -->
+          <div class="flex items-center gap-2 bg-[#1a1a1e] border border-zinc-800 rounded-xl px-3 py-2">
+            <span class="text-xs font-bold text-zinc-300">Maestro:</span>
+            <input id="masterVolume" type="range" min="0" max="1" step="0.01" value="1" class="w-20 sm:w-24" aria-label="Volumen maestro" />
+            <span id="masterVolumeLabel" class="text-xs font-mono font-bold text-amber-400 w-9 text-right">100%</span>
+          </div>
+
+          <!-- Botón Maestro Silenciar Todo (Fade-Out) -->
+          <button id="fadeOutAllBtn" type="button"
+            class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-lg shadow-red-950/60 transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+            <span>SILENCIAR TODO (FADE)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra global de progreso de precarga automática en memoria -->
+      <div class="mt-3 bg-[#1a1a1e] border border-zinc-800 rounded-xl p-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+          <div class="flex items-center gap-2">
+            <span id="preloadDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+            <span id="preloadStatusText" class="font-bold text-amber-300">
+              Cargando audios en memoria: 0/11 listos...
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="liveNowPlaying" class="text-zinc-400 font-medium">Sin audio activo</span>
+            <button id="retryFailedBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 font-bold text-[11px] transition">
+              Reintentar descarga
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+          <div id="preloadProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lista cronológica de Cues -->
+  <main class="max-w-5xl mx-auto px-4 pt-5">
+    <div class="flex items-center justify-between text-[11px] text-zinc-500 mb-3 px-1">
+      <span>Orden cronológico del guion • Disparo instantáneo desde memoria local</span>
+      <span class="hidden md:inline">Atajos: Teclas <strong class="text-zinc-300">1–9, 0, -</strong> disparan pistas • <strong class="text-zinc-300">Espacio</strong> hace Fade-Out</span>
+    </div>
+    <div id="tracksContainer" class="space-y-3.5"></div>
+  </main>
+
+  <!-- Notificación flotante -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-[#1a1a1e] border border-amber-500/60 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold max-w-xs"></div>
+
+  <script>
+    /**
+     * Cues cronológicos oficiales de "ETNS Christmas Festival – A Christmas Carol"
+     */
+    const TRACKS = [
+      {
+        id: 'cue-01',
+        number: '01',
+        keyHint: '1',
+        sceneBadge: 'APERTURA',
+        title: 'Libera – Carol of the Bells',
+        cue: "Entrada del Coro y encendido de vela al inicio de la obra. Hacer fade-out cuando el Narrador empieza: 'London, 1843...'",
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/Libera%20-%20Carol%20of%20the%20Bells(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-02',
+        number: '02',
+        keyHint: '2',
+        sceneBadge: 'ESCENA 1 (Oficina)',
+        title: 'Scrooge Counts Money',
+        cue: 'Oficina de Scrooge: Scrooge cuenta monedas, niega carbón a Bob Cratchit y rechaza la invitación de Fred y al Comerciante.',
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/Scrooge%20Counts%20Money(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-03',
+        number: '03',
+        keyHint: '3',
+        sceneBadge: 'ESCENA 2 (Inicio)',
+        title: 'Ronquidos de Scrooge',
+        cue: 'Scrooge se duerme bajo las sábanas antes de las cadenas. Hacer fade-out justo antes de que suenen las cadenas de Marley.',
+        defaultLoop: true,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/RONQUIDOS(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-04',
+        number: '04',
+        keyHint: '4',
+        sceneBadge: 'ESCENA 2',
+        title: "Marley's Ghost Visits Scrooge",
+        cue: 'Suenan las cadenas detrás del escenario y entra el fantasma de Jacob Marley. Hacer fade-out al terminar la escena con la campana.',
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/Marley_s%20Ghost%20Visits%20Scrooge(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-05',
+        number: '05',
+        keyHint: '5',
+        sceneBadge: 'ESCENA 3',
+        title: 'The Ghost of Christmas Past',
+        cue: 'Fantasma de la Navidad Pasada: recuerdos de infancia con Fanny y el joven Scrooge. Hacer fade-out cuando el Fantasma sopla su vela.',
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/The%20Ghost%20of%20Christmas%20Past(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-06',
+        number: '06',
+        keyHint: '6',
+        sceneBadge: 'ESCENA 4',
+        title: 'Touch My Robe – Alan Silvestri',
+        cue: "Fantasma de la Navidad Presente dice 'Touch my robe!' y visitan a los Cratchit y la fiesta de Fred.",
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/09.%20Touch%20My%20Robe%20-%20Alan%20Silvestri%20(Album_%20A%20Christmas%20Carol%20Soundtrack)(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-07',
+        number: '07',
+        keyHint: '7',
+        sceneBadge: 'ESCENA 5 (Inicio)',
+        title: 'Carriage Chase',
+        cue: 'Entrada tensa y oscura del Fantasma de la Navidad Futura y los murmullos en las calles de Londres.',
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/Carriage%20Chase(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-08',
+        number: '08',
+        keyHint: '8',
+        sceneBadge: 'ESCENA 5 (Cementerio)',
+        title: 'Who Was That Lying Dead?',
+        cue: "Scrooge frente a la lápida con su nombre ('Ebenezer Scrooge!') pidiendo cambiar su destino.",
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/15.%20Who%20Was%20That%20Lying%20Dead%20-%20Alan%20Silvestri%20(Album_%20A%20Christmas%20Carol%20Soundtrack)(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-09',
+        number: '09',
+        keyHint: '9',
+        sceneBadge: 'ESCENA 6 (Despertar)',
+        title: "I'm Still Here",
+        cue: "Scrooge despierta feliz en la mañana de Navidad ('I am as light as a feather!') y envía el pavo gigante.",
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/I_m%20Still%20Here(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-10',
+        number: '10',
+        keyHint: '0',
+        sceneBadge: 'ESCENA 6 (Celebración)',
+        title: 'Let Us See Another Christmas',
+        cue: 'Scrooge llega a la cena de Fred y al día siguiente le sube el sueldo a Bob Cratchit.',
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/Let%20Us%20See%20Another%20Christmas(MP3_160K).mp3'
+      },
+      {
+        id: 'cue-11',
+        number: '11',
+        keyHint: '-',
+        sceneBadge: 'FINAL',
+        title: 'God Bless Us Everyone – Andrea Bocelli',
+        cue: "Todos los personajes en línea, saludo final ('Merry Christmas!') y cierre del telón.",
+        defaultLoop: false,
+        url: 'https://github.com/jesusarricortez-pixel/Christmas-Carols/raw/refs/heads/main/18.%20God%20Bless%20Us%20Everyone%20-%20Andrea%20Bocelli%20(Album_%20A%20Christmas%20Carol%20Soundtrack)(MP3_160K).mp3'
+      }
+    ];
+
+    const players = new Map();
+    let masterVolume = 1.0;
+    let fadeDurationMs = 2000;
+
+    const tracksContainer = document.getElementById('tracksContainer');
+    const masterVolumeInput = document.getElementById('masterVolume');
+    const masterVolumeLabel = document.getElementById('masterVolumeLabel');
+    const fadeOutAllBtn = document.getElementById('fadeOutAllBtn');
+    const preloadStatusText = document.getElementById('preloadStatusText');
+    const preloadProgressBar = document.getElementById('preloadProgressBar');
+    const preloadDot = document.getElementById('preloadDot');
+    const retryFailedBtn = document.getElementById('retryFailedBtn');
+    const liveNowPlaying = document.getElementById('liveNowPlaying');
+    const toastBox = document.getElementById('toastBox');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastBox.textContent = msg;
+      toastBox.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBox.classList.add('opacity-0'), 2600);
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    /**
+     * Actualiza la barra global de progreso de descarga en memoria
+     */
+    function updateGlobalPreloadStatus() {
+      let readyCount = 0;
+      let failedCount = 0;
+      const total = TRACKS.length;
+
+      players.forEach((state) => {
+        if (state.preloadState === 'ready' || state.preloadState === 'fallback') readyCount++;
+        if (state.preloadState === 'error') failedCount++;
+      });
+
+      const pct = Math.round((readyCount / total) * 100);
+      preloadProgressBar.style.width = `${pct}%`;
+
+      if (readyCount === total) {
+        preloadDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400';
+        preloadStatusText.className = 'font-extrabold text-emerald-400';
+        preloadStatusText.textContent = `${total}/${total} audios listos en memoria • Disparo instantáneo activo`;
+        retryFailedBtn.classList.add('hidden');
+      } else if (failedCount > 0 && readyCount + failedCount === total) {
+        preloadDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-red-500';
+        preloadStatusText.className = 'font-bold text-red-400';
+        preloadStatusText.textContent = `Cargados ${readyCount}/${total} audios (${failedCount} con error de red)`;
+        retryFailedBtn.classList.remove('hidden');
+      } else {
+        preloadDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+        preloadStatusText.className = 'font-bold text-amber-300';
+        preloadStatusText.textContent = `Cargando audios en memoria: ${readyCount}/${total} listos...`;
+        if (failedCount > 0) retryFailedBtn.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * Descarga el MP3 completo mediante fetch() -> Blob -> URL.createObjectURL()
+     * con lectura de progreso en streaming y fallback automático a audio.load()
+     */
+    async function preloadTrackToMemory(trackId) {
+      const state = players.get(trackId);
+      if (!state || state.preloadState === 'loading' || state.preloadState === 'ready') return;
+
+      state.preloadState = 'loading';
+      state.downloadPercent = 0;
+      updateTrackUI(trackId);
+      updateGlobalPreloadStatus();
+
+      try {
+        const response = await fetch(state.track.url, { mode: 'cors', cache: 'force-cache' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const contentLength = response.headers.get('content-length');
+        const totalBytes = contentLength ? parseInt(contentLength, 10) : 0;
+
+        let blob;
+        if (response.body && totalBytes > 0) {
+          const reader = response.body.getReader();
+          const chunks = [];
+          let receivedBytes = 0;
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            receivedBytes += value.length;
+            state.downloadPercent = Math.min(99, Math.round((receivedBytes / totalBytes) * 100));
+            updateTrackUI(trackId);
+          }
+          blob = new Blob(chunks, { type: 'audio/mpeg' });
+        } else {
+          blob = await response.blob();
+        }
+
+        if (state.blobUrl) {
+          URL.revokeObjectURL(state.blobUrl);
+        }
+
+        state.blobUrl = URL.createObjectURL(blob);
+        state.audio.src = state.blobUrl;
+        state.audio.preload = 'auto';
+        state.audio.load();
+
+        state.downloadPercent = 100;
+        state.preloadState = 'ready';
+        updateTrackUI(trackId);
+        updateGlobalPreloadStatus();
+      } catch (err) {
+        console.warn(`Fallback directo para ${state.track.title}:`, err);
+        // Respaldo automático directo si fetch/CORS falla en algún entorno
+        try {
+          state.audio.src = state.track.url;
+          state.audio.preload = 'auto';
+          state.audio.load();
+          state.preloadState = 'fallback';
+          state.downloadPercent = 100;
+        } catch (fallbackErr) {
+          state.preloadState = 'error';
+        }
+        updateTrackUI(trackId);
+        updateGlobalPreloadStatus();
+      }
+    }
+
+    function preloadAllTracksNow() {
+      TRACKS.forEach((track) => {
+        preloadTrackToMemory(track.id);
+      });
+    }
+
+    /**
+     * Cancela una animación de fade-out en curso
+     */
+    function cancelFade(state) {
+      if (state.fadeRafId !== null) {
+        cancelAnimationFrame(state.fadeRafId);
+        state.fadeRafId = null;
+      }
+      state.isFadingOut = false;
+    }
+
+    /**
+     * Desvanece suavemente el volumen usando una curva exponencial/cuadrática
+     * antes de pausar el audio, evitando cualquier corte brusco.
+     */
+    function smoothFadeOutAndPause(trackId, onComplete) {
+      const state = players.get(trackId);
+      if (!state) return;
+
+      const { audio } = state;
+      if (audio.paused && !state.isFadingOut) {
+        if (typeof onComplete === 'function') onComplete();
+        return;
+      }
+
+      if (state.isFadingOut) return;
+
+      state.isFadingOut = true;
+      updateTrackUI(trackId);
+      updateLiveBanner();
+
+      const startVol = audio.volume;
+      const duration = fadeDurationMs;
+      const startTime = performance.now();
+
+      function step(now) {
+        if (!state.isFadingOut) return;
+
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = Math.pow(1 - progress, 1.8);
+        const nextVol = Math.max(0, Math.min(1, startVol * eased));
+
+        try {
+          audio.volume = nextVol;
+        } catch (e) {}
+
+        const baseTarget = Math.max(0.01, state.trackVolume * masterVolume);
+        state.elements.levelFill.style.width = `${Math.round((nextVol / baseTarget) * 100)}%`;
+
+        if (progress < 1 && nextVol > 0.002) {
+          state.fadeRafId = requestAnimationFrame(step);
+        } else {
+          audio.pause();
+          state.isFadingOut = false;
+          state.fadeRafId = null;
+          try {
+            audio.volume = Math.min(1, Math.max(0, state.trackVolume * masterVolume));
+          } catch (e) {}
+          state.elements.levelFill.style.width = '100%';
+          updateTrackUI(trackId);
+          updateLiveBanner();
+          if (typeof onComplete === 'function') onComplete();
+        }
+      }
+
+      state.fadeRafId = requestAnimationFrame(step);
+    }
+
+    /**
+     * Inicia la reproducción inmediata y hace fade-out suave de cualquier otra pista activa
+     */
+    function playTrack(trackId) {
+      const state = players.get(trackId);
+      if (!state) return;
+
+      // Desvanecer suavemente cualquier otra pista que esté sonando
+      players.forEach((otherState, otherId) => {
+        if (otherId !== trackId && !otherState.audio.paused) {
+          smoothFadeOutAndPause(otherId);
+        }
+      });
+
+      const wasFading = state.isFadingOut;
+      cancelFade(state);
+
+      try {
+        state.audio.volume = Math.min(1, Math.max(0, state.trackVolume * masterVolume));
+      } catch (e) {}
+      state.elements.levelFill.style.width = '100%';
+
+      if (state.audio.paused || wasFading) {
+        const playPromise = state.audio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              updateTrackUI(trackId);
+              updateLiveBanner();
+            })
+            .catch((err) => {
+              console.error('Error al iniciar reproducción:', err);
+              showToast('Toca de nuevo para habilitar el audio en este navegador.');
+              updateTrackUI(trackId);
+            });
+        }
+      }
+
+      updateTrackUI(trackId);
+      updateLiveBanner();
+    }
+
+    function togglePlayPause(trackId) {
+      const state = players.get(trackId);
+      if (!state) return;
+
+      if (state.audio.paused || state.isFadingOut) {
+        playTrack(trackId);
+      } else {
+        smoothFadeOutAndPause(trackId);
+      }
+    }
+
+    function restartTrack(trackId) {
+      const state = players.get(trackId);
+      if (!state) return;
+
+      if (!state.audio.paused && !state.isFadingOut) {
+        smoothFadeOutAndPause(trackId, () => {
+          state.audio.currentTime = 0;
+          updateProgressUI(trackId);
+        });
+      } else {
+        cancelFade(state);
+        state.audio.pause();
+        state.audio.currentTime = 0;
+        try {
+          state.audio.volume = Math.min(1, Math.max(0, state.trackVolume * masterVolume));
+        } catch (e) {}
+        state.elements.levelFill.style.width = '100%';
+        updateTrackUI(trackId);
+        updateProgressUI(trackId);
+        updateLiveBanner();
+      }
+    }
+
+    function updateProgressUI(trackId) {
+      const state = players.get(trackId);
+      if (!state) return;
+      const { audio, elements } = state;
+      const dur = audio.duration || 0;
+      const cur = audio.currentTime || 0;
+
+      elements.timeLabel.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      if (!state.isSeeking && dur > 0) {
+        elements.seekBar.value = (cur / dur) * 100;
+      }
+    }
+
+    function updateTrackUI(trackId) {
+      const state = players.get(trackId);
+      if (!state) return;
+      const { audio, elements, isFadingOut, preloadState, downloadPercent } = state;
+
+      // Etiqueta de precarga en memoria
+      if (preloadState === 'ready') {
+        elements.memBadge.textContent = 'LISTO EN MEMORIA';
+        elements.memBadge.className = 'text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        elements.retryBtn.classList.add('hidden');
+      } else if (preloadState === 'fallback') {
+        elements.memBadge.textContent = 'LISTO (DIRECTO)';
+        elements.memBadge.className = 'text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        elements.retryBtn.classList.add('hidden');
+      } else if (preloadState === 'loading') {
+        elements.memBadge.textContent = `Descargando... ${downloadPercent}%`;
+        elements.memBadge.className = 'text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse';
+        elements.retryBtn.classList.add('hidden');
+      } else if (preloadState === 'error') {
+        elements.memBadge.textContent = 'Error de descarga';
+        elements.memBadge.className = 'text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 border border-red-500/40';
+        elements.retryBtn.classList.remove('hidden');
+      }
+
+      // Estado visual de la tarjeta y del botón principal gigante
+      elements.card.classList.remove('cue-playing', 'cue-fading');
+
+      if (isFadingOut) {
+        elements.card.classList.add('cue-fading');
+        elements.primaryBtn.innerHTML = `
+          <span class="text-base">⏳</span>
+          <span>BAJANDO VOLUMEN...</span>
+        `;
+        elements.primaryBtn.className = 'w-full sm:w-52 px-4 py-3.5 rounded-xl font-black text-xs sm:text-sm tracking-wide bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/60 transition flex items-center justify-center gap-2 animate-pulse';
+      } else if (!audio.paused) {
+        elements.card.classList.add('cue-playing');
+        elements.primaryBtn.innerHTML = `
+          <span class="text-base">⏸</span>
+          <span>PAUSAR (FADE)</span>
+        `;
+        elements.primaryBtn.className = 'w-full sm:w-52 px-4 py-3.5 rounded-xl font-black text-xs sm:text-sm tracking-wide bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-950/50 transition flex items-center justify-center gap-2';
+      } else {
+        elements.primaryBtn.innerHTML = `
+          <span class="text-base">▶</span>
+          <span>REPRODUCIR</span>
+        `;
+        elements.primaryBtn.className = 'w-full sm:w-52 px-4 py-3.5 rounded-xl font-black text-xs sm:text-sm tracking-wide bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2';
+      }
+    }
+
+    function updateLiveBanner() {
+      const playing = [];
+      const fading = [];
+
+      players.forEach((state) => {
+        if (state.isFadingOut) playingOrFadingPush(fading, state);
+        else if (!state.audio.paused) playingOrFadingPush(playing, state);
+      });
+
+      if (playing.length > 0) {
+        liveNowPlaying.innerHTML = `<span class="text-amber-400 font-bold">▶ EN VIVO:</span> <span class="text-white font-semibold">${playing.join(', ')}</span>`;
+      } else if (fading.length > 0) {
+        liveNowPlaying.innerHTML = `<span class="text-red-400 font-bold">⏳ FADE-OUT:</span> <span class="text-zinc-200">${fading.join(', ')}</span>`;
+      } else {
+        liveNowPlaying.textContent = 'Sin audio activo';
+      }
+    }
+
+    function playingOrFadingPush(arr, state) {
+      arr.push(`#${state.track.number} ${state.track.title}`);
+    }
+
+    /**
+     * Renderiza las 10 tarjetas de cues con diseño limpio, alto contraste y controles grandes
+     */
+    function buildConsole() {
+      TRACKS.forEach((track) => {
+        const audio = new Audio();
+        audio.loop = track.defaultLoop;
+
+        const card = document.createElement('article');
+        card.className = 'bg-[#1a1a1e] border border-zinc-800/90 rounded-2xl p-4 sm:p-5 transition-all duration-200 shadow-xl';
+
+        card.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center gap-4">
+            <!-- Izquierda: Número de Cue + Escena -->
+            <div class="flex md:flex-col items-center md:items-start justify-between md:justify-center gap-2 md:w-36 shrink-0">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#242429] border border-zinc-700 text-lg font-black text-amber-400 shadow-inner">
+                  ${track.number}
+                </span>
+                <span class="hidden md:inline-block text-[10px] font-mono text-zinc-500 border border-zinc-800 rounded px-1.5 py-0.5">
+                  Tecla ${track.keyHint}
+                </span>
+              </div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#242429] text-amber-300 border border-amber-500/25">
+                ${track.sceneBadge}
+              </span>
+            </div>
+
+            <!-- Centro: Título, Guía de entrada, Barra de progreso y Loop -->
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                  ${track.title}
+                </h2>
+                <span data-role="memBadge" class="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  En cola...
+                </span>
+                <button data-role="retryBtn" type="button" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-600/25 text-red-300 border border-red-500/40 hover:bg-red-600/40">
+                  Reintentar
+                </button>
+              </div>
+
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-3">
+                <span class="text-amber-400 font-bold">Guía:</span> ${track.cue}
+              </p>
+
+              <!-- Barra de tiempo y controles secundarios -->
+              <div class="flex flex-wrap items-center gap-3">
+                <input data-role="seekBar" type="range" min="0" max="100" step="0.1" value="0" class="flex-1 min-w-[140px]" aria-label="Progreso de ${track.title}" />
+                <span data-role="timeLabel" class="text-xs font-mono font-semibold text-zinc-400 whitespace-nowrap">
+                  00:00 / 00:00
+                </span>
+
+                <!-- Volumen individual de pista -->
+                <div class="flex items-center gap-1.5 bg-[#242429] border border-zinc-700/80 rounded-lg px-2 py-1">
+                  <span class="text-[10px] font-bold text-zinc-400">Vol:</span>
+                  <input data-role="volBar" type="range" min="0" max="1" step="0.01" value="1" class="w-16" aria-label="Volumen de ${track.title}" />
+                  <span data-role="volLabel" class="text-[10px] font-mono font-bold text-amber-400 w-7 text-right">100%</span>
+                </div>
+
+                <!-- Píldora Loop -->
+                <button data-role="loopBtn" type="button"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${
+                    track.defaultLoop
+                      ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                      : 'bg-[#242429] border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                  }">
+                  Repetir: ${track.defaultLoop ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <!-- Indicador sutil del nivel de salida durante el fade-out -->
+              <div class="mt-2 h-1 w-full bg-zinc-900 rounded-full overflow-hidden">
+                <div data-role="levelFill" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-75" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <!-- Derecha: Botón gigante principal + Reinicio -->
+            <div class="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-zinc-800/80">
+              <button data-role="primaryBtn" type="button"
+                class="w-full sm:w-52 px-4 py-3.5 rounded-xl font-black text-xs sm:text-sm tracking-wide bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg transition flex items-center justify-center gap-2">
+                <span class="text-base">▶</span>
+                <span>REPRODUCIR</span>
+              </button>
+
+              <button data-role="restartBtn" type="button" title="Reiniciar desde 00:00" aria-label="Reiniciar pista"
+                class="px-3.5 py-3.5 rounded-xl bg-[#242429] hover:bg-zinc-700 active:scale-95 text-zinc-200 border border-zinc-700 font-bold text-base transition">
+                ↺
+              </button>
+            </div>
+          </div>
+        `;
+
+        tracksContainer.appendChild(card);
+
+        const elements = {
+          card,
+          memBadge: card.querySelector('[data-role="memBadge"]'),
+          retryBtn: card.querySelector('[data-role="retryBtn"]'),
+          seekBar: card.querySelector('[data-role="seekBar"]'),
+          timeLabel: card.querySelector('[data-role="timeLabel"]'),
+          volBar: card.querySelector('[data-role="volBar"]'),
+          volLabel: card.querySelector('[data-role="volLabel"]'),
+          loopBtn: card.querySelector('[data-role="loopBtn"]'),
+          levelFill: card.querySelector('[data-role="levelFill"]'),
+          primaryBtn: card.querySelector('[data-role="primaryBtn"]'),
+          restartBtn: card.querySelector('[data-role="restartBtn"]')
+        };
+
+        const state = {
+          track,
+          audio,
+          elements,
+          blobUrl: null,
+          preloadState: 'idle',
+          downloadPercent: 0,
+          trackVolume: 1.0,
+          isFadingOut: false,
+          fadeRafId: null,
+          isSeeking: false
+        };
+
+        players.set(track.id, state);
+
+        // Eventos del Audio
+        audio.addEventListener('loadedmetadata', () => updateProgressUI(track.id));
+        audio.addEventListener('timeupdate', () => updateProgressUI(track.id));
+        audio.addEventListener('ended', () => {
+          cancelFade(state);
+          try {
+            audio.volume = Math.min(1, Math.max(0, state.trackVolume * masterVolume));
+          } catch (e) {}
+          elements.levelFill.style.width = '100%';
+          updateTrackUI(track.id);
+          updateLiveBanner();
+        });
+
+        // Controles táctiles
+        elements.primaryBtn.addEventListener('click', () => togglePlayPause(track.id));
+        elements.restartBtn.addEventListener('click', () => restartTrack(track.id));
+        elements.retryBtn.addEventListener('click', () => preloadTrackToMemory(track.id));
+
+        elements.loopBtn.addEventListener('click', () => {
+          audio.loop = !audio.loop;
+          elements.loopBtn.textContent = `Repetir: ${audio.loop ? 'ON' : 'OFF'}`;
+          if (audio.loop) {
+            elements.loopBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition bg-amber-500/20 border-amber-500/50 text-amber-300';
+          } else {
+            elements.loopBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition bg-[#242429] border-zinc-700 text-zinc-400 hover:text-zinc-200';
+          }
+        });
+
+        elements.seekBar.addEventListener('input', () => {
+          state.isSeeking = true;
+          if (audio.duration) {
+            const preview = (parseFloat(elements.seekBar.value) / 100) * audio.duration;
+            elements.timeLabel.textContent = `${formatTime(preview)} / ${formatTime(audio.duration)}`;
+          }
+        });
+
+        elements.seekBar.addEventListener('change', () => {
+          if (audio.duration) {
+            audio.currentTime = (parseFloat(elements.seekBar.value) / 100) * audio.duration;
+          }
+          state.isSeeking = false;
+          updateProgressUI(track.id);
+        });
+
+        elements.volBar.addEventListener('input', () => {
+          state.trackVolume = parseFloat(elements.volBar.value);
+          elements.volLabel.textContent = `${Math.round(state.trackVolume * 100)}%`;
+          if (!state.isFadingOut) {
+            try {
+              audio.volume = Math.min(1, Math.max(0, state.trackVolume * masterVolume));
+            } catch (e) {}
+          }
+        });
+      });
+    }
+
+    // Píldoras selectoras de duración de Fade-Out
+    document.querySelectorAll('.fade-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        fadeDurationMs = parseInt(pill.dataset.fade, 10) || 2000;
+        document.querySelectorAll('.fade-pill').forEach((p) => {
+          p.className = 'fade-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+        });
+        pill.className = 'fade-pill px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-black shadow transition';
+        showToast(`Tiempo de Fade-Out ajustado a ${(fadeDurationMs / 1000).toFixed(1)}s`);
+      });
+    });
+
+    // Control de volumen maestro
+    masterVolumeInput.addEventListener('input', () => {
+      masterVolume = parseFloat(masterVolumeInput.value);
+      masterVolumeLabel.textContent = `${Math.round(masterVolume * 100)}%`;
+      players.forEach((state) => {
+        if (!state.isFadingOut) {
+          try {
+            state.audio.volume = Math.min(1, Math.max(0, state.trackVolume * masterVolume));
+          } catch (e) {}
+        }
+      });
+    });
+
+    // Botón Maestro: Silenciar Todo con Fade-Out
+    fadeOutAllBtn.addEventListener('click', () => {
+      let activeFound = false;
+      players.forEach((state, id) => {
+        if (!state.audio.paused && !state.isFadingOut) {
+          activeFound = true;
+          smoothFadeOutAndPause(id);
+        }
+      });
+      if (activeFound) {
+        showToast(`Bajando volumen suavemente (${(fadeDurationMs / 1000).toFixed(1)}s)...`);
+      } else {
+        showToast('No hay pistas sonando en este momento.');
+      }
+    });
+
+    // Reintentar descargas fallidas
+    retryFailedBtn.addEventListener('click', () => {
+      players.forEach((state, id) => {
+        if (state.preloadState === 'error') {
+          preloadTrackToMemory(id);
+        }
+      });
+    });
+    // Atajos de teclado para operación rápida en cabina (1-9, 0, - y Barra Espaciadora)
+    document.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        fadeOutAllBtn.click();
+        return;
+      }
+
+      const keyMap = {
+        Digit1: 'cue-01', Numpad1: 'cue-01',
+        Digit2: 'cue-02', Numpad2: 'cue-02',
+        Digit3: 'cue-03', Numpad3: 'cue-03',
+        Digit4: 'cue-04', Numpad4: 'cue-04',
+        Digit5: 'cue-05', Numpad5: 'cue-05',
+        Digit6: 'cue-06', Numpad6: 'cue-06',
+        Digit7: 'cue-07', Numpad7: 'cue-07',
+        Digit8: 'cue-08', Numpad8: 'cue-08',
+        Digit9: 'cue-09', Numpad9: 'cue-09',
+        Digit0: 'cue-10', Numpad0: 'cue-10',
+        Minus: 'cue-11', NumpadSubtract: 'cue-11'
+      };
+
+      const targetId = keyMap[e.code];
+      if (targetId) {
+        e.preventDefault();
+        togglePlayPause(targetId);
+      }
+    });
+
+    // Iniciar consola y descargar todos los audios en memoria automáticamente al abrir
+    window.addEventListener('DOMContentLoaded', () => {
+      buildConsole();
+      preloadAllTracksNow();
+    });
+  </script>
+</body>
+</html>
